@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [../../base]
+configMapGenerator:
+  - name: demo-html
+    files: [index.html]
+replicas:
+  - { name: demo, count: 1 }
+patches:
+  - target: { kind: Service, name: demo }
+    patch: |
+      - op: add
+        path: /spec/ports/0/nodePort
+        value: 30081

@@ -1,0 +1,37 @@
+# The demo app in two environments. dev auto-syncs; prod waits for a
+# manual sync, so you can practise "promote by PR, then sync".
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: demo
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - { env: dev,  autoSync: true }
+          - { env: prod, autoSync: false }
+  template:
+    metadata:
+      name: "demo-{{.env}}"
+    spec:
+      project: workloads
+      source:
+        repoURL: https://github.com/SmugZombie/k8s-argocd-lab.git
+        targetRevision: HEAD
+        path: "workloads/demo/overlays/{{.env}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "demo-{{.env}}"
+      syncPolicy:
+        syncOptions: [CreateNamespace=true]
+  templatePatch: |
+    {{- if .autoSync }}
+    spec:
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+    {{- end }}

@@ -1,0 +1,18 @@
+# 3-node kind cluster. NodePorts are mapped to localhost so no ingress
+# controller is needed on day one:
+#   http://localhost:8080  -> Argo CD UI        (NodePort 30080)
+#   http://localhost:8081  -> demo app, dev     (NodePort 30081)
+#   http://localhost:8082  -> demo app, prod    (NodePort 30082)
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: argolab
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - { containerPort: 30080, hostPort: 8080, protocol: TCP }
+      - { containerPort: 30081, hostPort: 8081, protocol: TCP }
+      - { containerPort: 30082, hostPort: 8082, protocol: TCP }
+  - role: worker
+    labels: { tier: apps }
+  - role: worker
+    labels: { tier: apps }

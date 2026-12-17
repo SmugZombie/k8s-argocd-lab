@@ -1,0 +1,30 @@
+# One Application per folder under platform/. Add a folder, push, done.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/SmugZombie/k8s-argocd-lab.git
+        revision: HEAD
+        directories:
+          - path: platform/*
+  template:
+    metadata:
+      name: "platform-{{.path.basename}}"
+    spec:
+      project: platform
+      source:
+        repoURL: https://github.com/SmugZombie/k8s-argocd-lab.git
+        targetRevision: HEAD
+        path: "{{.path.path}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{.path.basename}}"
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }
+        syncOptions: [CreateNamespace=true, ServerSideApply=true]

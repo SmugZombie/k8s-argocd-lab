@@ -1,0 +1,11 @@
+# Argo CD itself. Bootstrapped once by scripts/bootstrap.sh, then managed by
+# Argo CD (clusters/lab/argocd.yaml). To upgrade: bump the tag, commit, push.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+resources:
+  - namespace.yaml
+  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.4/manifests/install.yaml
+patches:
+  - path: argocd-server-nodeport.yaml
+  - path: argocd-cmd-params-cm.yaml

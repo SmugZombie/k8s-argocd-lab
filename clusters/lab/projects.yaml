@@ -1,0 +1,29 @@
+# Two AppProjects: platform (cluster-wide add-ons) and workloads (apps,
+# limited to demo-* namespaces). Synced first (wave -1).
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "-1" }
+spec:
+  description: Cluster add-ons (metrics, gateway, secrets, observability)
+  sourceRepos: [https://github.com/SmugZombie/k8s-argocd-lab.git]
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: "*" }
+  clusterResourceWhitelist:
+    - { group: "*", kind: "*" }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: workloads
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "-1" }
+spec:
+  description: Team applications, namespace-scoped only
+  sourceRepos: [https://github.com/SmugZombie/k8s-argocd-lab.git]
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: "demo-*" }
+  clusterResourceWhitelist:
+    - { group: "", kind: Namespace }   # needed for CreateNamespace=true

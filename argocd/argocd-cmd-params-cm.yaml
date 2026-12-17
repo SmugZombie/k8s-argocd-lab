@@ -1,0 +1,8 @@
+# Serve the UI over plain HTTP on the NodePort. Fine for a laptop lab;
+# remove this once you put Argo CD behind a Gateway/Ingress with TLS.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cmd-params-cm
+data:
+  server.insecure: "true"

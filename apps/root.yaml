@@ -1,0 +1,19 @@
+# App of apps. The only thing applied by hand (by bootstrap.sh).
+# Everything under clusters/lab/ is managed from here.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/SmugZombie/k8s-argocd-lab.git
+    targetRevision: HEAD
+    path: clusters/lab
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
