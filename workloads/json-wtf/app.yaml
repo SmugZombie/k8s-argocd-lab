@@ -25,6 +25,8 @@ spec:
             allowPrivilegeEscalation: false
             capabilities: { drop: [ALL] }
           volumeMounts: [{ name: tmp, mountPath: /tmp }]
+	  env:
+            - { name: TRUST_PROXY, value: "1" }
       volumes: [{ name: tmp, emptyDir: {} }]
 ---
 apiVersion: v1
