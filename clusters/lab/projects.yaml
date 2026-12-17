@@ -8,7 +8,7 @@ metadata:
   annotations: { argocd.argoproj.io/sync-wave: "-1" }
 spec:
   description: Cluster add-ons (metrics, gateway, secrets, observability)
-  sourceRepos: [https://github.com/SmugZombie/k8s-argocd-lab.git]
+  sourceRepos: [https://github.com/SmugZombie/k8s-argocd-lab.git, https://traefik.github.io/charts]
   destinations:
     - { server: https://kubernetes.default.svc, namespace: "*" }
   clusterResourceWhitelist:

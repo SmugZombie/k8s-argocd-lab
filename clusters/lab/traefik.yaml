@@ -1,0 +1,31 @@
+  apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    name: traefik
+    namespace: argocd
+  spec:
+    project: platform
+    source:
+      repoURL: https://traefik.github.io/charts
+      chart: traefik
+      targetRevision: 43.3.0
+      helm:
+        valuesObject:
+          providers:
+            kubernetesGateway: { enabled: true }
+          gateway:
+            listeners:
+              web:
+                port: 8000
+                protocol: HTTP
+                namespacePolicy: { from: All }
+          service:
+            spec: { type: NodePort }
+          ports:
+            web: { nodePort: 30090 }
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: traefik
+    syncPolicy:
+      automated: { prune: true, selfHeal: true }
+      syncOptions: [CreateNamespace=true, ServerSideApply=true]
