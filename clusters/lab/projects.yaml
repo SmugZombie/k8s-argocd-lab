@@ -11,6 +11,7 @@ spec:
   sourceRepos: [https://github.com/SmugZombie/k8s-argocd-lab.git]
   destinations:
     - { server: https://kubernetes.default.svc, namespace: "*" }
+    - { server: https://kubernetes.default.svc, namespace: "json-wtf" }
   clusterResourceWhitelist:
     - { group: "*", kind: "*" }
 ---

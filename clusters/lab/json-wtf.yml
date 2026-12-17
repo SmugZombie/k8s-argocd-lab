@@ -1,0 +1,17 @@
+  apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    name: json-wtf
+    namespace: argocd
+  spec:
+    project: workloads
+    source:
+      repoURL: https://github.com/SmugZombie/k8s-argocd-lab.git
+      targetRevision: HEAD
+      path: workloads/json-wtf
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: json-wtf
+    syncPolicy:
+      automated: { prune: true, selfHeal: true }
+      syncOptions: [CreateNamespace=true]
