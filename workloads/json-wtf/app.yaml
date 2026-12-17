@@ -1,0 +1,36 @@
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: json-wtf
+  spec:
+    replicas: 1
+    selector:
+      matchLabels: { app: json-wtf }
+    template:
+      metadata:
+        labels: { app: json-wtf }
+      spec:
+        securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+        containers:
+          - name: web
+            image: json-wtf:2.0.0
+            ports: [{ containerPort: 8080, name: http }]
+            readinessProbe:
+              httpGet: { path: /healthz, port: http }
+            resources:
+              requests: { cpu: 25m, memory: 64Mi }
+              limits: { memory: 256Mi }
+            securityContext:
+              readOnlyRootFilesystem: true
+              allowPrivilegeEscalation: false
+              capabilities: { drop: [ALL] }
+            volumeMounts: [{ name: tmp, mountPath: /tmp }]
+        volumes: [{ name: tmp, emptyDir: {} }]
+  ---
+  apiVersion: v1
+  kind: Service
+  metadata:
+    name: json-wtf
+  spec:
+    selector: { app: json-wtf }
+    ports: [{ name: http, port: 80, targetPort: http }]
